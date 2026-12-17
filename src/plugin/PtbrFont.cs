@@ -50,32 +50,39 @@ namespace DatabaseDetective.PTBR
             yield return null;
             yield return null;
 
-            TMP_FontAsset fallback = null;
             try
             {
-                string dir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-                string ttf = Path.Combine(dir, "PixelifySans.ttf");
-                if (!File.Exists(ttf))
-                {
-                    Logger.LogError("[PT-BR] Accent font TTF not found: " + ttf);
-                    yield break;
-                }
-
-                // Create a DYNAMIC font asset straight from the .ttf on disk (no OS install needed).
-                fallback = TMP_FontAsset.CreateFontAsset(ttf, 0, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024);
-                if (fallback == null)
-                {
-                    Logger.LogError("[PT-BR] CreateFontAsset returned null.");
-                    yield break;
-                }
-                fallback.name = "PTBR Accent Fallback (Pixelify Sans)";
-                fallback.atlasPopulationMode = AtlasPopulationMode.Dynamic;
-                UnityEngine.Object.DontDestroyOnLoad(fallback);
-
-                RegisterGlobalFallback(fallback);
-                Logger.LogInfo("[PT-BR] Pixel accent fallback font registered globally.");
+                LoadAndRegisterFallback();
             }
-            finally { }
+            catch (Exception e)
+            {
+                Logger.LogError("[PT-BR] Failed to load accent font: " + e);
+            }
+        }
+
+        private void LoadAndRegisterFallback()
+        {
+            string dir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            string ttf = Path.Combine(dir, "PixelifySans.ttf");
+            if (!File.Exists(ttf))
+            {
+                Logger.LogError("[PT-BR] Accent font TTF not found: " + ttf);
+                return;
+            }
+
+            // Create a DYNAMIC font asset straight from the .ttf on disk (no OS install needed).
+            TMP_FontAsset fallback = TMP_FontAsset.CreateFontAsset(ttf, 0, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024);
+            if (fallback == null)
+            {
+                Logger.LogError("[PT-BR] CreateFontAsset returned null.");
+                return;
+            }
+            fallback.name = "PTBR Accent Fallback (Pixelify Sans)";
+            fallback.atlasPopulationMode = AtlasPopulationMode.Dynamic;
+            UnityEngine.Object.DontDestroyOnLoad(fallback);
+
+            RegisterGlobalFallback(fallback);
+            Logger.LogInfo("[PT-BR] Pixel accent fallback font registered globally.");
         }
 
         private void RegisterGlobalFallback(TMP_FontAsset fallback)
