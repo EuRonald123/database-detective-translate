@@ -10,3 +10,7 @@ dist/
 # Dados intermediários / dumps (podem conter texto do jogo)
 *.tmp
 tools/*.json
+
+.venv
+.cache/
+*.tar.gz
